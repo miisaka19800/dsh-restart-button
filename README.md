@@ -1,4 +1,4 @@
-# dsh-restart-button
+# dsh-restart-fab
 
 A floating **one-click restart button** for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) web GUI.
 
@@ -17,7 +17,7 @@ once it is back up. No manual refresh, no second tab, no launcher script.
   script (`DSH启动器.exe`, shell wrappers, etc.).
 - **Cross-platform** — Windows (force kill via `taskkill`), macOS/Linux
   (graceful `SIGTERM` then `SIGKILL`).
-- **Fast** — the old process is killed ~0.6 s after you confirm; the new host
+- **Fast** — the old process is killed ~1.6 s after you confirm; the new host
   starts immediately.
 - **Clean UX** — full-screen overlay with a spinner and elapsed timer while
   restarting; the page polls the host every second and reloads itself the
@@ -32,10 +32,10 @@ Once published, install into the `web` profile with one command:
 
 ```sh
 # from npm (once the package is published)
-dsh plugin --profile web add dsh-restart-button
+dsh plugin --profile web add dsh-restart-fab
 
 # or straight from GitHub (works even before the npm release)
-dsh plugin --profile web add github:miisaka19800/dsh-restart-button
+dsh plugin --profile web add github:miisaka19800/dsh-restart-fab
 ```
 
 Then **restart DeepSeek Harness once** (close the console window / stop the
@@ -44,7 +44,7 @@ process and start it again) — from then on the button is always there.
 ### Install from a local checkout (development)
 
 ```sh
-dsh plugin --profile web add /path/to/dsh-restart-button
+dsh plugin --profile web add /path/to/dsh-restart-fab
 ```
 
 The profile keeps a `link:` dependency, so edits to this folder are live after
@@ -53,13 +53,13 @@ the next restart.
 ### Uninstall
 
 ```sh
-dsh plugin --profile web remove dsh-restart-button
+dsh plugin --profile web remove dsh-restart-fab
 ```
 
 ## How it works
 
 ```
-button (2nd click) ──POST /dsh-restart-button/restart──▶ server route
+button (2nd click) ──POST /dsh-restart-fab/restart──▶ server route
                                                         │ spawns detached helper
                                                         │   node restart-helper.mjs <pid> <relaunch-spec-json>
 helper:  sleep 1.6s ──▶ kill server process ──▶ sleep 400ms ──▶ relaunch
@@ -68,13 +68,13 @@ helper:  sleep 1.6s ──▶ kill server process ──▶ sleep 400ms ──�
                                                               (close it to stop; child processes
                                                                attach to it — no stray popups)
          ──▶ poll new host ──▶ exit
-page:    overlay + poll /dsh-restart-button/ping every 1s
+page:    overlay + poll /dsh-restart-fab/ping every 1s
          ── boot id changed? ──▶ location.reload() on the new host
 ```
 
-- `GET /dsh-restart-button/ping` — health check; reports the host `boot` id
+- `GET /dsh-restart-fab/ping` — health check; reports the host `boot` id
   (`<pid>-<timestamp>`). The page reloads when it changes.
-- `POST /dsh-restart-button/restart` — same-origin only; schedules the restart
+- `POST /dsh-restart-fab/restart` — same-origin only; schedules the restart
   through `lib/restart-helper.mjs`, spawned as a **detached, hidden** child so
   it survives however the server dies. It kills the server process, relaunches
   the same command line, and exits once the new host answers.

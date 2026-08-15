@@ -1,12 +1,12 @@
 {
-  "name": "dsh-restart-button",
+  "name": "dsh-restart-fab",
   "owner": "miisaka19800",
-  "url": "https://github.com/miisaka19800/dsh-restart-button",
+  "url": "https://github.com/miisaka19800/dsh-restart-fab",
   "category": "ui",
   "description": {
     "en": "A floating one-click restart button for the DeepSeek Harness web GUI. Self-contained and cross-platform — no launcher script needed; the page auto-refreshes when the new host is up.",
     "zh": "DSH 网页界面右下角的一键重启按钮。完全自包含、跨平台，不依赖启动脚本；重启完成后页面自动刷新恢复。"
   },
-  "npm": "dsh-restart-button",
-  "install": "dsh plugin --profile web add dsh-restart-button"
+  "npm": "dsh-restart-fab",
+  "install": "dsh plugin --profile web add dsh-restart-fab"
 }

@@ -1,12 +1,12 @@
-window.__ModuleLoader__.load({ id: "dsh-restart-button", factory: (require) => {
+window.__ModuleLoader__.load({ id: "dsh-restart-fab", factory: (require) => {
 var module = { exports: {} }; var exports = module.exports;
 'use strict'
 
 /**
- * dsh-restart-button client: a floating restart button pinned to the
+ * dsh-restart-fab client: a floating restart button pinned to the
  * bottom-right corner of the shell (shell.overlay slot). First click arms a
- * confirmation; the second click POSTs /dsh-restart-button/restart and shows a
- * full-screen "restarting" overlay. The page polls /dsh-restart-button/ping
+ * confirmation; the second click POSTs /dsh-restart-fab/restart and shows a
+ * full-screen "restarting" overlay. The page polls /dsh-restart-fab/ping
  * every second; as soon as the host boot id changes (the new dsh web is up) it
  * reloads itself onto the new host — no manual refresh, no second tab.
  * Hand-authored CJS bundle (no build step); the only external is the loader
@@ -17,7 +17,7 @@ const React = require('react')
 const h = React.createElement
 const { useState, useEffect, useRef } = React
 
-const NS = 'dsh-restart-button'
+const NS = 'dsh-restart-fab'
 const POLL_MS = 1000
 const STUCK_AFTER_MS = 60000
 
@@ -60,10 +60,10 @@ const CSS = `
 `
 
 function injectStyles() {
-  if (document.querySelector('style[data-plugin-css="dsh-restart-button"]') !== null) return
+  if (document.querySelector('style[data-plugin-css="dsh-restart-fab"]') !== null) return
   const tag = document.createElement('style')
-  tag.dataset.plugin = 'dsh-restart-button'
-  tag.dataset.pluginCss = 'dsh-restart-button'
+  tag.dataset.plugin = 'dsh-restart-fab'
+  tag.dataset.pluginCss = 'dsh-restart-fab'
   tag.textContent = CSS
   document.head.appendChild(tag)
 }
@@ -93,7 +93,7 @@ function RestartButton({ t }) {
     }, 1000)
     const poll = setInterval(async () => {
       try {
-        const res = await fetch('/dsh-restart-button/ping', { cache: 'no-store' })
+        const res = await fetch('/dsh-restart-fab/ping', { cache: 'no-store' })
         if (!res.ok) return
         const body = await res.json()
         if (typeof body.boot === 'string' && body.boot !== oldBoot.current) {
@@ -126,12 +126,12 @@ function RestartButton({ t }) {
     setElapsed(0)
     // Remember the current host boot id before asking for the restart.
     try {
-      const res = await fetch('/dsh-restart-button/ping', { cache: 'no-store' })
+      const res = await fetch('/dsh-restart-fab/ping', { cache: 'no-store' })
       if (res.ok) oldBoot.current = (await res.json()).boot
     } catch { /* old server unreachable — poll with null oldBoot */ }
     setRestarting(true)
     try {
-      await fetch('/dsh-restart-button/restart', {
+      await fetch('/dsh-restart-fab/restart', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: '{}',
@@ -160,14 +160,14 @@ function RestartButton({ t }) {
     }, armed ? t('armed') : '↻'))
 }
 
-exports.name = 'dsh-restart-button'
+exports.name = 'dsh-restart-fab'
 exports.inject = ['slots', 'locale']
 exports.apply = function apply(ctx) {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-restart-button: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-restart-fab: dictionaries')
   const t = ctx.locale.bind(NS)
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',
-    id: 'dsh-restart-button',
+    id: 'dsh-restart-fab',
     order: 2000,
     label: () => 'Restart DSH',
   }, () => h(RestartButton, { t })))
