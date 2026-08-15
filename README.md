@@ -60,10 +60,11 @@ dsh plugin --profile web remove dsh-restart-button
 
 ```
 button (2nd click) ──POST /dsh-restart-button/restart──▶ server route
-                                                        │ spawns hidden helper
+                                                        │ spawns detached helper
                                                         │   node restart-helper.mjs <pid> <relaunch-spec-json>
-helper:  sleep 600ms ──▶ kill server process ──▶ sleep 400ms ──▶ relaunch
-                                                              (same argv, same cwd, detached)
+helper:  sleep 1.6s ──▶ kill server process ──▶ sleep 400ms ──▶ relaunch
+                                                              (same argv, same cwd, own console)
+         ──▶ poll new host ──▶ exit
 page:    overlay + poll /dsh-restart-button/ping every 1s
          ── boot id changed? ──▶ location.reload() on the new host
 ```
@@ -71,9 +72,9 @@ page:    overlay + poll /dsh-restart-button/ping every 1s
 - `GET /dsh-restart-button/ping` — health check; reports the host `boot` id
   (`<pid>-<timestamp>`). The page reloads when it changes.
 - `POST /dsh-restart-button/restart` — same-origin only; schedules the restart
-  through `lib/restart-helper.mjs`, a hidden child that kills the server with a
-  plain process kill (not a tree kill, so the helper survives and orphans) and
-  relaunches the same command.
+  through `lib/restart-helper.mjs`, spawned as a **detached, hidden** child so
+  it survives however the server dies. It kills the server process, relaunches
+  the same command line, and exits once the new host answers.
 
 ## Project layout
 
