@@ -63,7 +63,10 @@ button (2nd click) ──POST /dsh-restart-button/restart──▶ server route
                                                         │ spawns detached helper
                                                         │   node restart-helper.mjs <pid> <relaunch-spec-json>
 helper:  sleep 1.6s ──▶ kill server process ──▶ sleep 400ms ──▶ relaunch
-                                                              (same argv, same cwd, own console)
+                                                              (same argv, same cwd)
+                                                              Windows: new visible console
+                                                              (close it to stop; child processes
+                                                               attach to it — no stray popups)
          ──▶ poll new host ──▶ exit
 page:    overlay + poll /dsh-restart-button/ping every 1s
          ── boot id changed? ──▶ location.reload() on the new host
